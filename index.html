@@ -521,6 +521,34 @@
 </script>
 
 <script>
+  /* UTM: i link verso artecristiana.it portano source, medium, campaign e, come content, il punto della pagina da cui si parte.
+     Si aggiungono a tutti i link del sito (anche a quelli aggiunti in futuro); i link verso altri siti e i mailto restano come sono. */
+  (function () {
+    var host = 'www.artecristiana.it';
+    var paths = { '/': 'sito', '/tipologia-prodotto/articoli/': 'archivio-articoli', '/tipologia-prodotto/riviste-arretrate/': 'archivio-arretrati', '/redazione/': 'redazione', '/prodotto/abbonamento-annuale-2026/': 'abbonamento' };
+    function content(a, u) {
+      if (a.classList.contains('feature')) return 'primo-piano-' + (a.classList[1] || 'box');
+      if (a.classList.contains('slide-link')) { var f = a.closest('.slide'), i = f ? Array.prototype.indexOf.call(f.parentNode.children, f) + 1 : 0; return 'carosello-' + (i || 'x'); }
+      if (a.classList.contains('credit-link')) { var c = a.closest('.credit'), j = c ? Array.prototype.indexOf.call(c.parentNode.children, c) + 1 : 0; return 'didascalia-' + (j || 'x'); }
+      if (a.closest('.articles')) return 'articoli-numero';
+      if (a.classList.contains('primary')) return 'numero';
+      return paths[u.pathname] || 'altro';
+    }
+    var links = document.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i], u;
+      try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { continue; }
+      if (u.protocol !== 'https:' || u.hostname !== host) continue;
+      u.searchParams.set('utm_source', 'instagram');
+      u.searchParams.set('utm_medium', 'link_in_bio');
+      u.searchParams.set('utm_campaign', 'landing');
+      u.searchParams.set('utm_content', content(a, u));
+      a.href = u.toString();
+    }
+  })();
+</script>
+
+<script>
   /* Conteggio di visite e clic e finestra delle statistiche.
      Non si contano: browser automatici (compreso quello di Claude), indirizzi diversi da quello pubblico (lo controlla il server) e i browser che hanno la chiave delle statistiche. */
   (function () {
@@ -546,7 +574,8 @@
       var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!a || a.closest('.stats')) return;
       var t = a.querySelector('.title');
-      send({ t: 'c', u: a.href, l: a.getAttribute('data-label') || (t ? t.textContent : a.textContent) });
+      var clean = a.href.replace(/([?&])utm_[a-z]+=[^&#]*/g, '$1').replace(/[?&]+(?=#|$)/, '').replace(/\?&/, '?');
+      send({ t: 'c', u: clean, l: a.getAttribute('data-label') || (t ? t.textContent : a.textContent) });
     }
     document.addEventListener('click', clicked, true);
     document.addEventListener('auxclick', clicked, true);
