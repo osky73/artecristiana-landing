@@ -185,6 +185,16 @@
   .stats-link { padding: 0; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: var(--muted); font-size: 13px; }
   [hidden] { display: none !important; }
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VW81XNMKSG"></script>
+<script>
+  /* Google Analytics 4 (stessa proprietà di artecristiana.it): misura le visite alla landing. Non parte per i browser automatici. */
+  if (!navigator.webdriver && !/HeadlessChrome|Electron|Claude\/|Playwright|Puppeteer/i.test(navigator.userAgent)) {
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-VW81XNMKSG');
+  }
+</script>
 </head>
 <body>
 <main>
